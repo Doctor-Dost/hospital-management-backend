@@ -1,0 +1,48 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Generated,
+  OneToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
+
+import {IDoctor} from '../../interfaces/IDoctor'
+
+@Entity('doctors')
+export class Doctor implements IDoctor{
+
+@PrimaryGeneratedColumn('uuid')
+@Generated('uuid')
+doctor_id: string;
+
+@Column({ type: 'uuid', unique: true, nullable: false })
+user_id: string;
+
+@Column({ type: 'varchar', length: 255, nullable: false })
+name: string;
+
+@Column({ type: 'varchar', length: 255, nullable: false })
+specialization: string;
+
+@Column({ type: 'varchar', length: 20, nullable: true })
+contact_number: string;
+
+@Column({ type: 'text', nullable: true })
+address: string;
+
+@CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+created_at: Date;
+
+@UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP', onUpdate: 'CURRENT_TIMESTAMP' })
+updated_at: Date;
+
+@Column({ type: 'boolean', default: false })
+is_deleted: boolean;
+}
+
+
+
