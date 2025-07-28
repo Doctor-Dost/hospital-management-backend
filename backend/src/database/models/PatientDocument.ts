@@ -9,6 +9,8 @@ import {
 } from 'typeorm';
 
 import { IPatientDocument } from '../../interfaces/IPatientDocument';
+import { Patient } from './Patient';
+import { User } from './User';
 
 @Entity('patient_documents')
 export class PatientDocument  implements IPatientDocument{
@@ -34,4 +36,11 @@ export class PatientDocument  implements IPatientDocument{
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
 
+  @ManyToOne(()=>Patient,(patient)=>patient.documents, {onDelete:'CASCADE'})
+  @JoinColumn({name: 'patient_id', referencedColumnName:'patient_id'})
+  patient: Patient;
+
+  @ManyToOne(()=>User, (user)=>user.uploadedDocuments, {onDelete:'SET NULL'})
+  @JoinColumn({name: 'uploaded_by_user_id', referencedColumnName: 'user_id'})
+  uploadedBy: User;
 }

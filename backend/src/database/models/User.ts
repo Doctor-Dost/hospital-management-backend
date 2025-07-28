@@ -4,12 +4,16 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  Generated
+  Generated,
+  OneToOne,
+  OneToMany
   
 } from 'typeorm';
 
 import {UserRole} from '../../database/enums/UserRole';
 import {IUser} from '../../interfaces/IUser';
+import { Doctor } from './Doctor';
+import { PatientDocument } from './PatientDocument';
 
 @Entity('users')
 export class User implements IUser{
@@ -44,4 +48,9 @@ updated_at!: Date;
 @Column({ type: 'boolean', default: false })
 is_deleted!: boolean;
 
+@OneToOne(()=> Doctor, (doctor)=>doctor.user_id)
+doctor: Doctor;
+
+@OneToMany(()=>PatientDocument, (document)=>document.uploaded_by_user_id)
+uploadedDocuments: PatientDocument[];
 }

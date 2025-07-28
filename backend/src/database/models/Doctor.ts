@@ -11,6 +11,8 @@ import {
 } from 'typeorm';
 
 import {IDoctor} from '../../interfaces/IDoctor'
+import { User } from './User';
+import { Patient } from './Patient';
 
 @Entity('doctors')
 export class Doctor implements IDoctor{
@@ -42,6 +44,13 @@ updated_at: Date;
 
 @Column({ type: 'boolean', default: false })
 is_deleted: boolean;
+
+@OneToOne(()=>User, (user)=>user.doctor, {onDelete:'CASCADE'})
+@JoinColumn({name: 'user_id', referencedColumnName: 'user_id'})
+user:User;
+
+@OneToMany(()=>Patient, (patient)=>patient.assigned_doctor_id)
+assignedPatients: Patient[]
 }
 
 

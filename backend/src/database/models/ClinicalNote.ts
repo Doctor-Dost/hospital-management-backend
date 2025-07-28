@@ -9,6 +9,8 @@ import {
 } from 'typeorm';
 
 import { ICreateClinicalNote } from '../../interfaces/IClinicalNotes';
+import { Patient } from './Patient';
+import { Doctor } from './Doctor';
 @Entity('clinical_notes')
 export class ClinicalNotes  implements ICreateClinicalNote{
 
@@ -30,4 +32,10 @@ export class ClinicalNotes  implements ICreateClinicalNote{
 
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
+
+  @ManyToOne(()=>Patient, (patient)=>patient.clinicalNotes, {onDelete:'CASCADE'})
+  @JoinColumn({name: 'patient_id', referencedColumnName: 'patient_id'})
+  patient: Patient;
+
+//   @ManyToOne(()=>Doctor, (doctor)=>doctor.clinicalNotes)
 }

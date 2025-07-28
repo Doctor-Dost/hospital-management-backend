@@ -5,10 +5,15 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Generated,
+  ManyToOne,
+  JoinColumn,
+  OneToOne,
 } from 'typeorm';
 
 import {BedStatus} from '../../database/enums/BedStatus'
 import {IBed} from '../../interfaces/IBeds'
+import { Room } from './Room';
+import { Patient } from './Patient';
 
 @Entity('beds')
 export class Bed implements IBed {
@@ -38,4 +43,11 @@ export class Bed implements IBed {
 
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
+
+  @ManyToOne(()=>Room, (room)=>room.beds, {onDelete:'RESTRICT'})
+  @JoinColumn({name: 'room_id', referencedColumnName:'room_id'})
+  room:Room;
+
+  @OneToOne(()=>Patient, (patient)=>patient.assigned_bed_id, {nullable:true})
+  assignedPatient: Patient;
 }

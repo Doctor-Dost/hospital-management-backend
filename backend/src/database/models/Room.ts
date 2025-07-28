@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 
 import {IRoom} from '../../interfaces/IRoom'
+import { Bed } from './Bed';
 
 @Entity('rooms')
 export class Room implements IRoom{
@@ -34,4 +35,7 @@ export class Room implements IRoom{
 
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
+
+  @OneToMany(()=>Bed, (bed)=>bed.room_id)
+  beds: Bed[];
 }

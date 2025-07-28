@@ -13,6 +13,12 @@ import {
 import{ Gender} from '../enums/Gender'
 import { PatientDischargeStatus } from '../enums/PatientDischargeStatus';
 import {IPatient} from '../../interfaces/IPatient'
+import { Doctor } from './Doctor';
+import { Bed } from './Bed';
+
+// import { ClinicalNote } from './ClinicalNote';
+import { ClinicalNotes } from './ClinicalNote';
+import { PatientDocument } from './PatientDocument';
 
 @Entity('patients')
 export class Patient implements IPatient {
@@ -66,4 +72,18 @@ export class Patient implements IPatient {
 
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
+
+  @ManyToOne(()=>Doctor, (doctor)=>doctor.assignedPatients, {nullable:true, onDelete:'SET NULL'})
+  @JoinColumn({name:'assigned_doctor_id', referencedColumnName: 'doctor_id'})
+  assignedDoctor: Doctor;
+
+  @OneToOne(()=>Bed, (bed)=>bed.assignedPatient, {nullable:true, onDelete:'SET NULL'})
+  @JoinColumn({name:'assigned_bed_id', referencedColumnName:'bed_id'})
+  assignedBed: Bed;
+
+  @OneToMany(()=>ClinicalNotes, (note)=>note.patient_id)
+  clinicalNotes: ClinicalNotes[]
+
+  @OneToMany(()=>PatientDocument,(document)=>document.patient_id)
+  documents: PatientDocument[];
 }
