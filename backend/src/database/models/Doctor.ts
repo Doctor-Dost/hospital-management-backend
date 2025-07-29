@@ -13,13 +13,18 @@ import {
 import {IDoctor} from '../../interfaces/IDoctor'
 import { User } from './User';
 import { Patient } from './Patient';
+import { ClinicalNotes } from './ClinicalNote';
 
 @Entity('doctors')
 export class Doctor implements IDoctor{
 
+
 @PrimaryGeneratedColumn('uuid')
 @Generated('uuid')
 doctor_id: string;
+
+@Column({ type: 'uuid', unique: true })
+public_doctor_id: string;
 
 @Column({ type: 'uuid', unique: true, nullable: false })
 user_id: string;
@@ -46,11 +51,14 @@ updated_at: Date;
 is_deleted: boolean;
 
 @OneToOne(()=>User, (user)=>user.doctor, {onDelete:'CASCADE'})
-@JoinColumn({name: 'user_id', referencedColumnName: 'user_id'})
+@JoinColumn({name: 'user_id', referencedColumnName: 'public_user_id'})
 user:User;
 
-@OneToMany(()=>Patient, (patient)=>patient.assigned_doctor_id)
+@OneToMany(()=>Patient, (patient)=>patient.assignedDoctor)
 assignedPatients: Patient[]
+
+@OneToMany(()=>ClinicalNotes, note => note.doctor)
+notes: ClinicalNotes;
 }
 
 

@@ -18,6 +18,9 @@ export class PatientDocument  implements IPatientDocument{
   @Generated('uuid')
   document_id: string;
 
+  @Column({ type: 'uuid', unique: true })
+  public_document_id: string;
+
   @Column({ type: 'uuid', nullable: false })
   patient_id: string;
 
@@ -37,10 +40,10 @@ export class PatientDocument  implements IPatientDocument{
   is_deleted: boolean;
 
   @ManyToOne(()=>Patient,(patient)=>patient.documents, {onDelete:'CASCADE'})
-  @JoinColumn({name: 'patient_id', referencedColumnName:'patient_id'})
+  @JoinColumn({name: 'patient_id', referencedColumnName:'public_patient_id'})
   patient: Patient;
 
   @ManyToOne(()=>User, (user)=>user.uploadedDocuments, {onDelete:'SET NULL'})
-  @JoinColumn({name: 'uploaded_by_user_id', referencedColumnName: 'user_id'})
+  @JoinColumn({name: 'uploaded_by_user_id', referencedColumnName: 'public_user_id'})
   uploadedBy: User;
 }
