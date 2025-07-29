@@ -7,6 +7,7 @@ import { initializeDatabase } from './config/database';
 
 dotenv.config();
 
+
 async function bootstrap(): Promise<void> {
   try {
     // Initialize database connection
