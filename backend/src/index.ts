@@ -3,10 +3,6 @@ import 'reflect-metadata';
 import dotenv from 'dotenv';
 import { App } from './app';
 import { initializeDatabase } from './config/database';
-<<<<<<< HEAD
-=======
-
->>>>>>> feature/models
 
 
 dotenv.config();
@@ -14,11 +10,7 @@ dotenv.config();
 async function bootstrap(): Promise<void> {
   try {
     // Initialize database connection
-<<<<<<< HEAD
-    // console.log('🔄 Initializing database connection...');
-=======
     console.log('🔄 Initializing database connection...');
->>>>>>> feature/models
     await initializeDatabase();
 
     // Create and start the application
@@ -29,11 +21,7 @@ async function bootstrap(): Promise<void> {
     app.listen(port);
 
   } catch (error) {
-<<<<<<< HEAD
-    console.error(' Failed to start the application:', error);
-=======
     console.error('Failed to start the application:', error);
->>>>>>> feature/models
     process.exit(1);
   }
 }
