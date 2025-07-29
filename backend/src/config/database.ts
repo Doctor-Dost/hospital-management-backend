@@ -1,15 +1,22 @@
 import { DataSource } from 'typeorm';
+import { ClinicalNotes } from '../database/models/ClinicalNote';
+import { Bed } from '../database/models/Bed';
+import { Doctor } from '../database/models/Doctor';
+import { Patient } from '../database/models/Patient';
+import { Room } from '../database/models/Room';
+import { User } from '../database/models/User';
+import { PatientDocument } from '../database/models/PatientDocument';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
   host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432'),
-  username: process.env.DB_USERNAME || 'myuser',
-  password: process.env.DB_PASSWORD || 'mypassword',
-  database: process.env.DB_NAME || 'product_management',
+  port: Number(process.env.DB_PORT) || 5432,
+  username: process.env.DB_USERNAME || 'postgres',
+  password: process.env.DB_PASSWORD || 'postgres',
+  database: process.env.DB_NAME || 'hospital_management',
   synchronize: process.env.TYPEORM_SYNCHRONIZE === 'true' || true,
   logging: process.env.TYPEORM_LOGGING === 'true' || false,
-  entities: [],
+  entities: [ClinicalNotes, Bed, Doctor, Patient, Room, User, PatientDocument],
   migrations: [],
   subscribers: [],
 });
