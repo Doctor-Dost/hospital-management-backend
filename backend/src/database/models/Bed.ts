@@ -21,8 +21,8 @@ export class Bed implements IBed {
   @Generated('uuid')
   bed_id: string;
 
-  @Column({ type: 'uuid', unique: true })
-  public_bed_id: string;
+  // @Column({ type: 'uuid', unique: true })
+  // public_bed_id: string;
 
   @Column({ type: 'uuid', nullable: false })
   room_id: string;
@@ -48,7 +48,7 @@ export class Bed implements IBed {
   is_deleted: boolean;
 
   @ManyToOne(()=>Room, (room)=>room.beds, {onDelete:'RESTRICT'})
-  @JoinColumn({name: 'room_id', referencedColumnName:'public_room_id'})
+  @JoinColumn({name: 'room_id', referencedColumnName:'room_id'})
   room:Room;
 
   @OneToOne(()=>Patient, (patient)=>patient.assigned_bed_id, {nullable:true})

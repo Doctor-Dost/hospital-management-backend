@@ -22,33 +22,27 @@ export class User implements IUser{
 @Generated('uuid')
 user_id!: string;
 
- @Column({ type: 'uuid', unique: true })
-  public_user_id: string;
-
-@Column({ type: 'varchar', length: 255 })
-username!: string;
+// @Column({
+//   type: 'uuid',
+//   unique: true,
+//   default: () => 'uuid_generate_v4()',
+// })
+// public_user_id!: string;
 
 @Column({ type: 'varchar', length: 255, nullable: false, select: false })
-password_hash!: string;
+password!: string;
 
 @Column({ type: 'varchar', length: 255, unique: true, nullable: false })
 email!: string;
 
-// @Column({
-// type: 'enum',
-// enum: UserRole,
-// nullable: false,
-// default: UserRole.ADMIN,
-// })
-// role: UserRole;
+
   @Column({ type: 'varchar', length: 50 })
   role: UserRole;
 
 @CreateDateColumn() 
 createdAt!: Date;
 
-// @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP', onUpdate: 'CURRENT_TIMESTAMP' })
-// updated_at!: Date;
+
 
   @UpdateDateColumn()
   updated_at: Date;
@@ -56,8 +50,6 @@ createdAt!: Date;
   @Column({ type: 'boolean', default: true }) 
   needs_password_update: boolean;
 
-// @Column({ type: 'boolean', default: false })
-// is_deleted!: boolean;
 
   @Column({ default: false })
   is_deleted: boolean;

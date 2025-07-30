@@ -23,8 +23,12 @@ export class Doctor implements IDoctor{
 @Generated('uuid')
 doctor_id: string;
 
-@Column({ type: 'uuid', unique: true })
-public_doctor_id: string;
+// @Column({
+//   type: 'uuid',
+//   unique: true,
+//   default: () => 'uuid_generate_v4()',
+// })
+// public_doctor_id: string;
 
 @Column({ type: 'uuid', unique: true, nullable: false })
 user_id: string;
@@ -51,7 +55,7 @@ updated_at: Date;
 is_deleted: boolean;
 
 @OneToOne(()=>User, (user)=>user.doctor, {onDelete:'CASCADE'})
-@JoinColumn({name: 'user_id', referencedColumnName: 'public_user_id'})
+@JoinColumn({name: 'user_id', referencedColumnName: 'user_id'})
 user:User;
 
 @OneToMany(()=>Patient, (patient)=>patient.assignedDoctor)

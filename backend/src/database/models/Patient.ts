@@ -26,8 +26,8 @@ export class Patient implements IPatient {
   @Generated('uuid')
   patient_id: string;
 
-  @Column({ type: 'uuid', unique: true })
-  public_patient_id: string;
+  // @Column({ type: 'uuid', unique: true })
+  // public_patient_id: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
   name: string;
@@ -77,11 +77,11 @@ export class Patient implements IPatient {
   is_deleted: boolean;
 
   @ManyToOne(()=>Doctor, (doctor)=>doctor.assignedPatients, {nullable:true, onDelete:'SET NULL'})
-  @JoinColumn({name:'assigned_doctor_id', referencedColumnName: 'public_doctor_id'})
+  @JoinColumn({name:'assigned_doctor_id', referencedColumnName: 'doctor_id'})
   assignedDoctor: Doctor;
 
   @OneToOne(()=>Bed, (bed)=>bed.assignedPatient, {nullable:true, onDelete:'SET NULL'})
-  @JoinColumn({name:'assigned_bed_id', referencedColumnName:'public_bed_id'})
+  @JoinColumn({name:'assigned_bed_id', referencedColumnName:'bed_id'})
   assignedBed: Bed;
 
   @OneToMany(()=>ClinicalNotes, (note)=>note.patient_id)
