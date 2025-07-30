@@ -2,9 +2,8 @@ import { UserRole } from "../database/enums/UserRole";
 
 export interface IUser{
     user_id: string;
-    public_user_id: string;
-    username: string;
-    password_hash: string;
+    // public_user_id: string;
+    password: string;
     email: string;
     role: UserRole;
     createdAt: Date;
@@ -12,14 +11,12 @@ export interface IUser{
 }
 
 export interface ICreateUser {
-  username: string;
   password_hash: string;
   email: string;
   role: UserRole;
 }
 
 export interface IUpdateUser {
-  username?: string;
   password_hash?: string; 
   email?: string;
   role?: UserRole;

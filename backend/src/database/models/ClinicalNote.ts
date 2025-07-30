@@ -19,8 +19,8 @@ export class ClinicalNotes  implements ICreateClinicalNote{
   note_id: string;
 
 
-  @Column({ type: 'uuid', unique: true })
-  public_note_id: string;
+  // @Column({ type: 'uuid', unique: true })
+  // public_note_id: string;
 
   @Column({ type: 'uuid', nullable: false })
   patient_id: string;
@@ -38,11 +38,11 @@ export class ClinicalNotes  implements ICreateClinicalNote{
   is_deleted: boolean;
 
   @ManyToOne(()=>Patient, (patient)=>patient.clinicalNotes, {onDelete:'CASCADE'})
-  @JoinColumn({name: 'patient_id', referencedColumnName: 'public_patient_id'})
+  @JoinColumn({name: 'patient_id', referencedColumnName: 'patient_id'})
   patient: Patient;
 
 //   @ManyToOne(()=>Doctor, (doctor)=>doctor.clinicalNotes)
    @ManyToOne(()=>Doctor, d=>d.notes)
-   @JoinColumn({name: 'doctor_id', referencedColumnName: 'public_doctor_id'})
+   @JoinColumn({name: 'doctor_id', referencedColumnName: 'doctor_id'})
     doctor: Doctor;
 }
