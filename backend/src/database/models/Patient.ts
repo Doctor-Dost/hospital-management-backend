@@ -11,7 +11,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import{ Gender} from '../enums/Gender'
-import { PatientDischargeStatus } from '../enums/PatientDischargeStatus';
+import { PatientStatus } from '../enums/PatientDischargeStatus';
 import {IPatient} from '../../interfaces/IPatient'
 import { Doctor } from './Doctor';
 import { Bed } from './Bed';
@@ -52,11 +52,11 @@ export class Patient implements IPatient {
 
    @Column({
     type: 'enum',
-    enum: PatientDischargeStatus,
+    enum: PatientStatus,
     nullable: false,
-    default: PatientDischargeStatus.ADMITTED,
+    default: PatientStatus.ADMITTED,
   })
-  discharge_status: PatientDischargeStatus;
+  status: PatientStatus;
 
   @Column({ type: 'timestamp', nullable: true })
   discharged_at: Date 
