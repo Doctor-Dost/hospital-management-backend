@@ -32,13 +32,13 @@ async createPatient(
     where: { user_id: adminUserId, role: UserRole.ADMIN },
   });
 
-  // const bed = await this.bedRepository.findOne({
-  //   where: { bed_id: data.assignedBedId },
-  //   relations: ['room'],
-  // });
+  const bed = await this.bedRepository.findOne({
+    where: { bed_id: data.assignedBedId },
+    relations: ['room'],
+  });
 
-  // if (!bed) throw new Error('Invalid bed ID');
-  // if (bed.status === BedStatus.OCCUPIED) throw new Error('Bed already occupied');
+  if (!bed) throw new Error('Invalid bed ID');
+  if (bed.status === BedStatus.OCCUPIED) throw new Error('Bed already occupied');
 
   const patient = this.patientRepository.create({
     name: data.name,
@@ -48,7 +48,7 @@ async createPatient(
     address: data.address,
     reason_for_admittance: data.reasonForAdmittance,
     assignedDoctor: doctor,
-    // assignedBed: bed,
+    assignedBed: bed,
     status: PatientStatus.ADMITTED,
     admitted_at: new Date(data.admissionDate),
     created_at: new Date(),
@@ -57,8 +57,8 @@ async createPatient(
 
   await this.patientRepository.save(patient);
 
-  // bed.status = BedStatus.OCCUPIED;
-  // await this.bedRepository.save(bed);
+  bed.status = BedStatus.OCCUPIED;
+  await this.bedRepository.save(bed);
 
 
  if (files && files.length > 0) {
@@ -90,9 +90,9 @@ async getAllPatients(): Promise<Patient[]> {
   const patients = await this.patientRepository.find({
     relations: [
       'assignedDoctor',
-      // 'assignedBed',
+      'assignedBed',
       'documents',
-      // 'clinicalNotes'
+      'clinicalNotes'
     ],
     where: {
       is_deleted: false
