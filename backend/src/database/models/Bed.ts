@@ -52,5 +52,5 @@ export class Bed implements IBed {
   room:Room;
 
   @OneToOne(()=>Patient, (patient)=>patient.assigned_bed_id, {nullable:true})
-  assignedPatient: Patient;
+  assignedPatient: Patient | null;
 }
