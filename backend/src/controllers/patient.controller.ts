@@ -2,24 +2,53 @@ import { Request, Response } from 'express';
 import { Service } from 'typedi';
 import { PatientService } from '../services/patient.service';
 import { CreatePatientDto, UpdatePatientStatusDto, AddClinicalNoteDto } from '../shared/dtos/patient.dto';
+import { CustomRequest } from '../middleware/authMiddleware'; // adjust path if needed
+
 
 
 @Service()
 export class PatientController {
   constructor(private readonly patientService: PatientService) {}
 
-  createPatient = async (req: Request, res: Response) => {
-    try {
-      const data = req.body as CreatePatientDto;
-      const files = req.files as Express.Multer.File[];
-      const adminUser = req.body.user; // Populated via auth middleware
+  // createPatient = async (req: Request, res: Response) => {
+  //   try {
+  //     const customReq = req as CustomRequest;
 
-      const patient = await this.patientService.createPatient(data, files, adminUser);
-      res.status(201).json({ message: 'Patient created successfully', patient });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
+  //     const data = req.body as CreatePatientDto;
+  //     const files = req.files as Express.Multer.File[];
+  //     const adminUserId = customReq.user?.userId;
+
+  //   if (!adminUserId) {
+  //     return res.status(401).json({ error: 'Unauthorized: Admin user not found' });
+  //   }
+  //     const patient = await this.patientService.createPatient(data, files, adminUserId);
+  //     res.status(201).json({ message: 'Patient created successfully', patient });
+  //   } catch (err: any) {
+  //     res.status(500).json({ error: err.message });
+  //   }
+  // };
+
+  createPatient = async (req: Request, res: Response) => {
+  try {
+    const data = req.body as CreatePatientDto;
+    const files = req.files as Express.Multer.File[];
+
+    // 👇 Cast to CustomRequest to get `user`
+    const customReq = req as CustomRequest;
+    const adminUserId = customReq.user?.userId;
+
+    if (!adminUserId) {
+      return res.status(401).json({ error: 'Unauthorized: Admin user not found' });
     }
-  };
+
+    const patient = await this.patientService.createPatient(data, files, adminUserId);
+
+    res.status(201).json({ message: 'Patient created successfully', patient });
+   } catch (err: any) {
+     console.error(err);
+     res.status(500).json({ error: err.message });
+   }
+  } ;
 
   getAllPatients = async (req: Request, res: Response) => {
     try {

@@ -8,6 +8,7 @@ import { ClinicalNotes } from '../database/models/ClinicalNote';
 import { CreatePatientDto, UpdatePatientStatusDto, AddClinicalNoteDto } from '../shared/dtos/patient.dto';
 import { BedStatus } from '../database/enums/BedStatus';
 import { PatientStatus } from '../database/enums/PatientDischargeStatus';
+import { UserRole } from '../database/enums/UserRole';
 
 
 @Service()
@@ -22,18 +23,22 @@ export class PatientService {
 async createPatient(
   data: CreatePatientDto,
   files: Express.Multer.File[],
-  adminUser: User
+  adminUserId: string 
 ) {
   const doctor = await this.userRepository.findOne({ where: { user_id: data.assignedDoctorId } });
   if (!doctor) throw new Error('Assigned doctor not found');
 
-  const bed = await this.bedRepository.findOne({
-    where: { bed_id: data.assignedBedId },
-    relations: ['room'],
+  const adminUser = await this.userRepository.findOne({
+    where: { user_id: adminUserId, role: UserRole.ADMIN },
   });
 
-  if (!bed) throw new Error('Invalid bed ID');
-  if (bed.status === BedStatus.OCCUPIED) throw new Error('Bed already occupied');
+  // const bed = await this.bedRepository.findOne({
+  //   where: { bed_id: data.assignedBedId },
+  //   relations: ['room'],
+  // });
+
+  // if (!bed) throw new Error('Invalid bed ID');
+  // if (bed.status === BedStatus.OCCUPIED) throw new Error('Bed already occupied');
 
   const patient = this.patientRepository.create({
     name: data.name,
@@ -43,7 +48,7 @@ async createPatient(
     address: data.address,
     reason_for_admittance: data.reasonForAdmittance,
     assignedDoctor: doctor,
-    assignedBed: bed,
+    // assignedBed: bed,
     status: PatientStatus.ADMITTED,
     admitted_at: new Date(data.admissionDate),
     created_at: new Date(),
@@ -52,26 +57,52 @@ async createPatient(
 
   await this.patientRepository.save(patient);
 
-  bed.status = BedStatus.OCCUPIED;
-  await this.bedRepository.save(bed);
+  // bed.status = BedStatus.OCCUPIED;
+  // await this.bedRepository.save(bed);
+
+
+ if (files && files.length > 0) {
+  const existingDocs = await this.docRepository.find({
+    where: { patient: patient },
+  });
+
+  const existingFileNames = new Set(
+    existingDocs.map((doc)=> doc.document_name)
+  );
 
   for (const file of files) {
-    const doc = this.docRepository.create({
-      document_name: file.originalname,
-      document_path: file.path,
-      patient: patient,
-      uploaded_by_user_id: adminUser.user_id,
-    });
-    await this.docRepository.save(doc);
+    if (!existingFileNames.has(file.filename)) {
+      const document = new PatientDocument();
+      document.document_name = file.filename;
+      document.document_path = file.path;
+      document.patient = patient;
+      document.uploaded_by_user_id = adminUserId;
+      await this.docRepository.save(document);
+    }
+  }
+
   }
 
   return patient;
 }
 
-async getAllPatients() {
-  return this.patientRepository.find({
-    relations: ['assignedDoctor', 'assignedBed', 'assignedBed.room', 'documents', 'clinicalNotes'],
+async getAllPatients(): Promise<Patient[]> {
+  const patients = await this.patientRepository.find({
+    relations: [
+      'assignedDoctor',
+      // 'assignedBed',
+      'documents',
+      // 'clinicalNotes'
+    ],
+    where: {
+      is_deleted: false
+    },
+    order: {
+      created_at: 'DESC'
+    }
   });
+
+  return patients;
 }
 
 async getAssignedPatients(doctorId: string) {

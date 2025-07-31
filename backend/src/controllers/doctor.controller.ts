@@ -1,0 +1,46 @@
+// controllers/doctor.controller.ts
+import { Request, Response } from 'express';
+import { DoctorService } from '../services/doctor.service';
+import { Container } from 'typedi';
+
+const doctorService = Container.get(DoctorService);
+
+export class DoctorController {
+  static async getAssignedPatients(req: Request, res: Response) {
+    const doctorId = req.body.user.user_id;
+    const data = await doctorService.getAssignedPatients(doctorId);
+    res.json(data);
+  }
+
+  static async getPatientDetails(req: Request, res: Response) {
+    const { patientId } = req.params;
+    const data = await doctorService.getPatientDetails(patientId);
+    res.json(data);
+  }
+
+  static async downloadDocument(req: Request, res: Response) {
+    const doctorId = req.body.user.user_id;
+    const { patientId, documentId } = req.params;
+
+    try {
+      const filePath = await doctorService.getPatientDocument(doctorId, patientId, documentId);
+      res.download(filePath);
+    } catch (err:any) {
+      res.status(400).json({ message: err.message });
+    }
+  }
+
+  static async addClinicalNote(req: Request, res: Response) {
+    const doctorId = req.body.user.user_id;
+    const { patientId } = req.params;
+    const { note } = req.body;
+    const newNote = await doctorService.addClinicalNote(doctorId, patientId, note);
+    res.json(newNote);
+  }
+
+  static async getClinicalNotes(req: Request, res: Response) {
+    const { patientId } = req.params;
+    const notes = await doctorService.getClinicalNotes(patientId);
+    res.json(notes);
+  }
+}

@@ -10,7 +10,7 @@ export interface CreatePatientDto {
   contact: string;
   reasonForAdmittance: string;
   assignedDoctorId: string;
-  assignedBedId: string;
+  // assignedBedId: string;
   admissionDate: string;
 }
 
