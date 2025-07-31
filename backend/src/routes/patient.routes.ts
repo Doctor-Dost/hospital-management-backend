@@ -13,26 +13,26 @@ const controller = Container.get(PatientController);
 
 // Add patient with documents
 router.post(
-  '/patients',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.ADMIN),
+  '/register-patients',
+  AuthMiddleware,
+  authorizeRoles(UserRole.ADMIN),
   patientDocumentUpload.array('documents'),
   controller.createPatient
 );
 
 // Get all patients
 router.get(
-  '/patients',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.ADMIN),
+  '/get-patients',
+  AuthMiddleware,
+  authorizeRoles(UserRole.ADMIN),
   controller.getAllPatients
 );
 
 // Change patient status (admitted/discharged)
 router.patch(
   '/patients/:id/status',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.ADMIN),
+  AuthMiddleware,
+  authorizeRoles(UserRole.ADMIN),
   controller.updatePatientStatus
 );
 
