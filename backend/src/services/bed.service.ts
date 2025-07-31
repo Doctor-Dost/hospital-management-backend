@@ -5,7 +5,7 @@ import { Bed } from '../database/models/Bed';
 import { Room } from '../database/models/Room';
 import { Patient } from '../database/models/Patient';
 import { BedStatus } from '../database/enums/BedStatus';
-import { PatientDischargeStatus } from '../database/enums/PatientDischargeStatus';
+import { PatientStatus } from '../database/enums/PatientDischargeStatus';
 
 @Service()
 export class BedService {
@@ -83,7 +83,7 @@ export class BedService {
 
     patient.assigned_bed_id = null;
    
-    patient.discharge_status = PatientDischargeStatus.DISCHARGED;
+    patient.status = PatientStatus.DISCHARGED;
 
     await this.bedRepo.save(bed);
     return await this.patientRepo.save(patient);
