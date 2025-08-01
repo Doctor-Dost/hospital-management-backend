@@ -3,7 +3,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { jwtConfig } from '../config/jwt';
+import { jwtConfig } from '../utils/jwt';
 import { UserRole } from '../database/enums/UserRole';
 
 export interface CustomRequest extends Request {

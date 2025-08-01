@@ -2,7 +2,7 @@
 import { Request, Response } from 'express';
 import { AuthService } from '../services/auth.service';
 import { LoginDto } from '../shared/dtos/auth.dto';
-import { jwtConfig } from '../config/jwt';
+import { jwtConfig } from '../utils/jwt';
 import jwt from 'jsonwebtoken';
 
 export class AuthController {
