@@ -40,23 +40,35 @@ export class DoctorController {
   }
 
   static async downloadDocument(req: Request, res: Response) {
-    const doctorId = req.body.user.user_id;
+    const user = (req as any).user;
+    const userId = user?.userId;
     const { patientId, documentId } = req.params;
-
+    if (!userId) {
+      return res.status(400).json({ message: 'Invalid doctor ID' });
+    }
     try {
-      const filePath = await doctorService.getPatientDocument(doctorId, patientId, documentId);
-      res.download(filePath);
-    } catch (err:any) {
-      res.status(400).json({ message: err.message });
+      const filePath = await doctorService.getPatientDocument(userId, patientId, documentId);
+      return res.download(filePath);
+    } catch (err: any) {
+      return res.status(400).json({ message: err.message });
     }
   }
 
   static async addClinicalNote(req: Request, res: Response) {
-    const doctorId = req.body.user.user_id;
-    const { patientId } = req.params;
-    const { note } = req.body;
-    const newNote = await doctorService.addClinicalNote(doctorId, patientId, note);
-    res.json(newNote);
+    try {
+      const user = (req as any).user; // set by AuthMiddleware
+      const userId = user?.userId;
+      const { patientId } = req.params;
+      const { note } = req.body;
+      if (!userId) {
+        return res.status(400).json({ message: 'Invalid doctor ID' });
+      }
+
+      const newNote = await doctorService.addClinicalNote(userId, patientId, note);
+      return res.json(newNote);
+    } catch (err: any) {
+      return res.status(400).json({ message: err.message });
+    }
   }
 
   static async getClinicalNotes(req: Request, res: Response) {

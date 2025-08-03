@@ -10,24 +10,6 @@ import { CustomRequest } from '../middleware/authMiddleware'; // adjust path if 
 export class PatientController {
   constructor(private readonly patientService: PatientService) {}
 
-  // createPatient = async (req: Request, res: Response) => {
-  //   try {
-  //     const customReq = req as CustomRequest;
-
-  //     const data = req.body as CreatePatientDto;
-  //     const files = req.files as Express.Multer.File[];
-  //     const adminUserId = customReq.user?.userId;
-
-  //   if (!adminUserId) {
-  //     return res.status(401).json({ error: 'Unauthorized: Admin user not found' });
-  //   }
-  //     const patient = await this.patientService.createPatient(data, files, adminUserId);
-  //     res.status(201).json({ message: 'Patient created successfully', patient });
-  //   } catch (err: any) {
-  //     res.status(500).json({ error: err.message });
-  //   }
-  // };
-
   createPatient = async (req: Request, res: Response) => {
   try {
     const data = req.body as CreatePatientDto;
@@ -73,8 +55,16 @@ export class PatientController {
 
   getAssignedPatients = async (req: Request, res: Response) => {
     try {
-      const doctor = req.body.user;
-      const patients = await this.patientService.getAssignedPatients(doctor.user_id);
+      const customReq = req as CustomRequest;
+      const doctorUser = customReq.user;
+
+      // If no authenticated user is present, deny access
+      if (!doctorUser) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      // doctorUser.userId is the user_id field from the JWT
+      const patients = await this.patientService.getAssignedPatients(doctorUser.userId);
       res.status(200).json(patients);
     } catch (err: any) {
       res.status(500).json({ error: err.message });
@@ -85,9 +75,14 @@ export class PatientController {
     try {
       const { id: patientId } = req.params;
       const data = req.body as AddClinicalNoteDto;
-      const doctor = req.body.user;
 
-      const note = await this.patientService.addClinicalNote(patientId, doctor, data);
+      const customReq = req as CustomRequest;
+      const doctorUser = customReq.user;
+      if (!doctorUser) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const note = await this.patientService.addClinicalNote(patientId, doctorUser as any, data);
       res.status(201).json({ message: 'Clinical note added', note });
     } catch (err: any) {
       res.status(500).json({ error: err.message });

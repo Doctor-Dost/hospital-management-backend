@@ -27,7 +27,7 @@ async createPatient(
   files: Express.Multer.File[],
   adminUserId: string 
 ) {
-  const doctor = await this.doctorRepository.findOne({ where: { user_id: data.assignedDoctorId } });
+  const doctor = await this.doctorRepository.findOne({ where: { doctor_id: data.assignedDoctorId } });
   if (!doctor) throw new Error('Assigned doctor not found');
 
   const adminUser = await this.userRepository.findOne({
@@ -107,15 +107,32 @@ async getAllPatients(): Promise<Patient[]> {
   return patients;
 }
 
-async getAssignedPatients(doctorId: string) {
+
+
+async getAssignedPatients(userId: string) {
+   const doctor = await this.doctorRepository.findOne({ where: { user_id: userId } });
+
+   if (!doctor) {
+    return [];
+  }
+
   return this.patientRepository.find({
     where: {
-      assignedDoctor: { user_id: doctorId },
+      assigned_doctor_id: doctor.doctor_id,  
       status: PatientStatus.ADMITTED,
+      is_deleted: false,
     },
-    relations: ['assignedBed', 'assignedBed.room', 'documents', 'clinicalNotes'],
+    relations: [
+      'assignedDoctor',
+      'assignedBed',
+      'assignedBed.room',
+      'documents',
+      'clinicalNotes',
+    ],
+    order: { created_at: 'DESC' },
   });
 }
+
 
 async updatePatientStatus(patientId: string, data: UpdatePatientStatusDto) {
   const patient = await this.patientRepository.findOne({
@@ -135,8 +152,7 @@ async updatePatientStatus(patientId: string, data: UpdatePatientStatusDto) {
       await this.bedRepository.save(patient.assignedBed);
     }
 
-    // Don't assign `null` to relation objects; just update the foreign key fields
-    patient.assigned_doctor_id = null;
+     patient.assigned_doctor_id = null;
     patient.assigned_bed_id = null;
   }
 

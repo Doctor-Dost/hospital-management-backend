@@ -1,7 +1,5 @@
 
 
-// controllers/dashboard.controller.ts
-
 import { Request, Response } from 'express';
 import * as dashboardService from '../services/dashboard.service';
 import { Parser } from 'json2csv';

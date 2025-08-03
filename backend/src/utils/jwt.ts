@@ -7,7 +7,7 @@ export const generateAccessToken = (user: User) => {
   return jwt.sign(
     { userId: user.user_id, role: user.role }, 
     jwtConfig.accessTokenSecret,
-    { expiresIn: '15m' }
+    { expiresIn: '15 min' }
   );
 };
 
@@ -30,6 +30,6 @@ export const verifyRefreshToken = (token: string) => {
 export const jwtConfig = {
   accessTokenSecret: process.env.JWT_SECRET || 'access-secret-key',
   refreshTokenSecret: process.env.JWT_REFRESH_SECRET || 'refresh-secret-key',
-  accessTokenExpiry: '15m',
+  accessTokenExpiry: '15 min',
   refreshTokenExpiry: '7d'
 };

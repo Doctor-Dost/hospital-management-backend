@@ -1,5 +1,4 @@
-// services/RoomService.ts
-// import { AppDataSource } from '../config/data-source';
+ 
 import { AppDataSource } from '../config/database';
 import { Room } from '../database/models/Room';
 import { Service } from 'typedi';

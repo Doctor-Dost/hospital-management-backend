@@ -1,7 +1,6 @@
 
 
-// services/doctor.service.ts
-import { AppDataSource } from '../config/database';
+ import { AppDataSource } from '../config/database';
 import { Service } from 'typedi';
 import { Doctor } from '../database/models/Doctor';
 import { Patient } from '../database/models/Patient';
@@ -29,12 +28,30 @@ export class DoctorService {
     return doctors;
   }
 
-  async getAssignedPatients(doctorId: string) {
-    return await this.patientRepo.find({
-      where: { assigned_doctor_id: doctorId, is_deleted: false },
-      relations: ['assignedDoctor', 'assignedBed'],
-    });
+
+  async getAssignedPatients(userId: string) {
+   const doctor = await this.doctorRepo.findOne({
+    where: { user_id: userId, is_deleted: false },
+  });
+
+   if (!doctor) {
+    return [];
   }
+
+   return this.patientRepo.find({
+    where: { assigned_doctor_id: doctor.doctor_id, is_deleted: false },
+    relations: [
+      'assignedDoctor',
+      'assignedBed',
+      'assignedBed.room',
+      'documents',
+      'clinicalNotes',
+    ],
+    order: { created_at: 'DESC' },
+  });
+}
+
+
 
   async getPatientDetails(patientId: string) {
     const patient = await this.patientRepo.findOne({
@@ -44,6 +61,9 @@ export class DoctorService {
     if (!patient) throw new Error('Patient not found');
     return patient;
   }
+
+
+
 
   async getPatientDocument(doctorId: string, patientId: string, documentId: string): Promise<string> {
     const patient = await this.patientRepo.findOne({
@@ -66,22 +86,27 @@ export class DoctorService {
     return filePath;
   }
 
-  async addClinicalNote(doctorId: string, patientId: string, note: string) {
-    const doctor = await this.doctorRepo.findOneBy({ doctor_id: doctorId });
-    const patient = await this.patientRepo.findOneBy({ patient_id: patientId });
 
-    if (!doctor || !patient) throw new Error('Doctor or Patient not found');
 
-    const newNote = this.noteRepo.create({
-      doctor,
-      doctor_id: doctorId,
-      patient,
-      patient_id: patientId,
-      note_content: note,
-    });
 
-    return await this.noteRepo.save(newNote);
-  }
+  async addClinicalNote(userId: string, patientId: string, note: string) {
+   const doctor = await this.doctorRepo.findOne({ where: { user_id: userId } });
+  if (!doctor) throw new Error('Doctor not found');
+
+   const patient = await this.patientRepo.findOneBy({ patient_id: patientId });
+  if (!patient) throw new Error('Patient not found');
+
+   const newNote = this.noteRepo.create({
+    doctor,
+    doctor_id: doctor.doctor_id,
+    patient,
+    patient_id: patientId,
+    note_content: note,
+  });
+  return await this.noteRepo.save(newNote);
+}
+
+
 
   async getClinicalNotes(patientId: string) {
     return await this.noteRepo.find({
