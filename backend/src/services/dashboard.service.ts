@@ -4,10 +4,10 @@ import { AppDataSource } from '../config/database';
 import { Patient } from '../database/models/Patient';
 import { Bed } from '../database/models/Bed';
 import { Doctor } from '../database/models/Doctor';
+import { Room } from '../database/models/Room';
 import { Between } from 'typeorm';
 import { BedStatus } from '../database/enums/BedStatus';
 
-// Optional: type for filtering
 type FilterParams = {
   startDate?: string;
   endDate?: string;
@@ -20,6 +20,8 @@ export const getDashboardData = async (filters: FilterParams) => {
   const patientRepo = AppDataSource.getRepository(Patient);
   const bedRepo = AppDataSource.getRepository(Bed);
   const doctorRepo = AppDataSource.getRepository(Doctor);
+  
+  const roomRepo = AppDataSource.getRepository(Room);
 
   const today = new Date();
   const startOfToday = new Date(today.setHours(0, 0, 0, 0));
@@ -31,7 +33,6 @@ export const getDashboardData = async (filters: FilterParams) => {
 
   const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
-  // Today's stats
   const admittedToday = await patientRepo.count({
     where: {
       admitted_at: Between(startOfToday, endOfToday),
@@ -56,22 +57,22 @@ export const getDashboardData = async (filters: FilterParams) => {
     },
   });
 
-  // Beds
   const allBeds = await bedRepo.find();
   const availableBeds = allBeds.filter(b => b.status === BedStatus.AVAILABLE).length;
   const occupiedBeds = allBeds.length - availableBeds;
 
-  // Doctors
   const totalDoctors = await doctorRepo.count();
 
-  // Top 5 Doctors with patient count
+  
+  const totalRooms = await roomRepo.count({ where: { is_deleted: false } });
+
   const topDoctors = await patientRepo
     .createQueryBuilder('patient')
     .select('patient.assigned_doctor_id', 'doctorId')
-    .addSelect('COUNT(*)', 'patientCount')
+    .addSelect('COUNT(*)', 'patient_count')
     .where('patient.assigned_doctor_id IS NOT NULL')
     .groupBy('patient.assigned_doctor_id')
-    .orderBy('patientCount', 'DESC')
+    .orderBy('patient_count', 'DESC')
     .limit(5)
     .getRawMany();
 
@@ -85,12 +86,11 @@ export const getDashboardData = async (filters: FilterParams) => {
         doctor_id: doc?.doctor_id,
         name: doc?.name,
         specialization: doc?.specialization,
-        patientCount: +d.patientCount,
+        patientCount: +d.patient_count,
       };
     }),
   );
 
-  // Monthly admissions trend
   const trendData = await patientRepo
     .createQueryBuilder('patient')
     .select("TO_CHAR(patient.admitted_at, 'YYYY-MM')", 'month')
@@ -99,7 +99,6 @@ export const getDashboardData = async (filters: FilterParams) => {
     .orderBy('month', 'ASC')
     .getRawMany();
 
-  // For CSV
   const recordsForExport = await patientRepo
     .createQueryBuilder('patient')
     .leftJoinAndSelect('patient.assignedDoctor', 'doctor')
@@ -133,6 +132,7 @@ export const getDashboardData = async (filters: FilterParams) => {
       occupiedBeds,
       totalBeds: allBeds.length,
       totalDoctors,
+      totalRooms,
     },
     charts: {
       monthlyAdmissions: trendData,
