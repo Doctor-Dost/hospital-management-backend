@@ -14,20 +14,19 @@ export class BedService {
   private patientRepo = AppDataSource.getRepository(Patient);
 
 
-  async addBedToRoom(room_id: string, bedData: Partial<Bed>) {
+  async addBedToRoom(room_id: string, bedNumber: string) {
     const room = await this.roomRepo.findOneBy({ room_id });
     if (!room) {
-        throw new Error('Room not found');
+      throw new Error('Room not found');
     }
-
     const bed = this.bedRepo.create({
-      bed_number: bedData.bed_number,
+      bed_number: bedNumber,
       room_id: room.room_id,
       status: BedStatus.AVAILABLE,
     });
-
     return await this.bedRepo.save(bed);
   }
+
 
   
   async getBedsByRoom(room_id: string) {
@@ -79,7 +78,7 @@ export class BedService {
     if(!bed) throw new Error('Bed not found')
 
     bed.status = BedStatus.AVAILABLE;
-    bed.assignedPatient = null; //ya to null ho skta h ya koi patient value
+    bed.assignedPatient = null; 
 
     patient.assigned_bed_id = null;
    

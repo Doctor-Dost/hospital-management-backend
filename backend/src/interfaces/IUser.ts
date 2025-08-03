@@ -2,7 +2,6 @@ import { UserRole } from "../database/enums/UserRole";
 
 export interface IUser{
     user_id: string;
-    // public_user_id: string;
     password: string;
     email: string;
     role: UserRole;

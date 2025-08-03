@@ -21,6 +21,8 @@ export const sendDoctorWelcomeEmail = async (to: string, username: string, tempP
         <li><strong>Temporary Password:</strong> ${tempPassword}</li>
       </ul>
       <p><b>Note:</b> You will be asked to reset your password after first login.</p>
+
+      <p>Best Regards, DoctorDost</p>
     `,
   };
 

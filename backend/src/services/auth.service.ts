@@ -20,10 +20,9 @@ async login({ email, password }: LoginDto) {
 
   if (!password) throw new Error("Password is required");
 
-  // Explicitly select the password since it's likely marked with select: false
-  const user = await this.userRepo.findOne({
+   const user = await this.userRepo.findOne({
     where: { email },
-    select: ['user_id', 'email', 'password', 'role'],
+    select: ['user_id', 'email', 'password', 'role', 'needs_password_update'],
   });
 
   if (!user) throw new Error('User not found');
@@ -95,7 +94,7 @@ async login({ email, password }: LoginDto) {
       where: { user_id : userId},
       select: ['user_id', 'email', 'password', 'role'],
     });
-    // const user = await this.userRepo.findOneBy({ user_id: userId });
+
     if (!user) throw new Error('User not found');
 
     const valid = await comparePassword(oldPassword, user.password);

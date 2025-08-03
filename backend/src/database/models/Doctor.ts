@@ -23,12 +23,6 @@ export class Doctor implements IDoctor{
 @Generated('uuid')
 doctor_id: string;
 
-// @Column({
-//   type: 'uuid',
-//   unique: true,
-//   default: () => 'uuid_generate_v4()',
-// })
-// public_doctor_id: string;
 
 @Column({ type: 'uuid', unique: true, nullable: false })
 user_id: string;

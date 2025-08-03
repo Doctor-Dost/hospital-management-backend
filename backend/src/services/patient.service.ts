@@ -9,6 +9,7 @@ import { CreatePatientDto, UpdatePatientStatusDto, AddClinicalNoteDto } from '..
 import { BedStatus } from '../database/enums/BedStatus';
 import { PatientStatus } from '../database/enums/PatientDischargeStatus';
 import { UserRole } from '../database/enums/UserRole';
+import { Doctor } from '../database/models/Doctor';
 
 
 @Service()
@@ -18,6 +19,7 @@ export class PatientService {
   private userRepository = AppDataSource.getRepository(User);
   private docRepository = AppDataSource.getRepository(PatientDocument);
   private noteRepository = AppDataSource.getRepository(ClinicalNotes);
+  private doctorRepository = AppDataSource.getRepository(Doctor)
 
 
 async createPatient(
@@ -25,7 +27,7 @@ async createPatient(
   files: Express.Multer.File[],
   adminUserId: string 
 ) {
-  const doctor = await this.userRepository.findOne({ where: { user_id: data.assignedDoctorId } });
+  const doctor = await this.doctorRepository.findOne({ where: { user_id: data.assignedDoctorId } });
   if (!doctor) throw new Error('Assigned doctor not found');
 
   const adminUser = await this.userRepository.findOne({
@@ -108,7 +110,7 @@ async getAllPatients(): Promise<Patient[]> {
 async getAssignedPatients(doctorId: string) {
   return this.patientRepository.find({
     where: {
-      assignedDoctor: { doctor_id: doctorId },
+      assignedDoctor: { user_id: doctorId },
       status: PatientStatus.ADMITTED,
     },
     relations: ['assignedBed', 'assignedBed.room', 'documents', 'clinicalNotes'],

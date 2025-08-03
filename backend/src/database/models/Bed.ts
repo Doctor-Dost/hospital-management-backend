@@ -21,9 +21,6 @@ export class Bed implements IBed {
   @Generated('uuid')
   bed_id: string;
 
-  // @Column({ type: 'uuid', unique: true })
-  // public_bed_id: string;
-
   @Column({ type: 'uuid', nullable: false })
   room_id: string;
 

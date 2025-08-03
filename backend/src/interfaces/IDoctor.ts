@@ -1,7 +1,7 @@
 
 export interface IDoctor{
     doctor_id: string;
-    user_id: string //doubt ye h ki idhrr uuid aayega ya kya
+    user_id: string 
     name: string;
     specialization: string;
     contact_number: string;

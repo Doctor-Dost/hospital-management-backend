@@ -18,9 +18,6 @@ export class PatientDocument  implements IPatientDocument{
   @Generated('uuid')
   document_id: string;
 
-  // @Column({ type: 'uuid', unique: true })
-  // public_document_id: string;
-
   @Column({ type: 'uuid', nullable: false })
   patient_id: string;
 

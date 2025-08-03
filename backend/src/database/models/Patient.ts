@@ -16,8 +16,7 @@ import {IPatient} from '../../interfaces/IPatient'
 import { Doctor } from './Doctor';
 import { Bed } from './Bed';
 
-// import { ClinicalNote } from './ClinicalNote';
-import { ClinicalNotes } from './ClinicalNote';
+ import { ClinicalNotes } from './ClinicalNote';
 import { PatientDocument } from './PatientDocument';
 
 @Entity('patients')
@@ -25,9 +24,6 @@ export class Patient implements IPatient {
   @PrimaryGeneratedColumn('uuid')
   @Generated('uuid')
   patient_id: string;
-
-  // @Column({ type: 'uuid', unique: true })
-  // public_patient_id: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
   name: string;
@@ -84,7 +80,7 @@ export class Patient implements IPatient {
   @JoinColumn({name:'assigned_bed_id', referencedColumnName:'bed_id'})
   assignedBed: Bed;
 
-  @OneToMany(()=>ClinicalNotes, (note)=>note.patient_id)
+  @OneToMany(()=>ClinicalNotes, (note)=>note.patient)
   clinicalNotes: ClinicalNotes[]
 
   @OneToMany(()=>PatientDocument,(document)=>document.patient)

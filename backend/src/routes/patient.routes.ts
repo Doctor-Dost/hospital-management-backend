@@ -9,9 +9,8 @@ import { patientDocumentUpload } from '../middleware/upload';
 const router = Router();
 const controller = Container.get(PatientController);
 
-// -------------------- Admin Routes --------------------
-
-// Add patient with documents
+ 
+ 
 router.post(
   '/register-patients',
   AuthMiddleware,
@@ -20,7 +19,7 @@ router.post(
   controller.createPatient
 );
 
-// Get all patients
+ 
 router.get(
   '/get-patients',
   AuthMiddleware,
@@ -28,45 +27,39 @@ router.get(
   controller.getAllPatients
 );
 
-// Change patient status (admitted/discharged)
-router.patch(
+ router.patch(
   '/patients/:id/status',
   AuthMiddleware,
   authorizeRoles(UserRole.ADMIN),
   controller.updatePatientStatus
 );
 
-// List patient documents
-router.get(
+ router.get(
   '/patients/:id/documents',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.ADMIN, UserRole.DOCTOR),
+  AuthMiddleware,
+  authorizeRoles(UserRole.ADMIN, UserRole.DOCTOR),
   controller.listDocuments
 );
 
-// Download specific document
-router.get(
+ router.get(
   '/patients/:id/documents/:docId/download',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.ADMIN, UserRole.DOCTOR),
+  AuthMiddleware,
+  authorizeRoles(UserRole.ADMIN, UserRole.DOCTOR),
   controller.downloadDocument
 );
 
-// -------------------- Doctor Routes --------------------
 
-// Get assigned patients for doctor
 router.get(
   '/doctor/patients',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.DOCTOR),
+  AuthMiddleware,
+  authorizeRoles(UserRole.DOCTOR),
   controller.getAssignedPatients
 );
 
-// Add clinical note to patient
-router.post(
+ router.post(
   '/patients/:id/notes',
-//   AuthMiddleware,
-//   authorizeRoles(UserRole.DOCTOR),
+  AuthMiddleware,
+  authorizeRoles(UserRole.DOCTOR),
   controller.addClinicalNote
 );
 

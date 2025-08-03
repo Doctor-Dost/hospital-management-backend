@@ -18,9 +18,19 @@ export class DoctorController {
   }
 }
   static async getAssignedPatients(req: Request, res: Response) {
-    const doctorId = req.body.user.user_id;
-    const data = await doctorService.getAssignedPatients(doctorId);
-    res.json(data);
+    try {
+      // The authenticated doctor ID is injected by the AuthMiddleware
+      const user = (req as any).user;
+      const doctorId = user?.userId;
+      if (!doctorId) {
+        return res.status(400).json({ message: 'Invalid doctor ID' });
+      }
+      const data = await doctorService.getAssignedPatients(doctorId);
+      return res.json(data);
+    } catch (err: any) {
+      console.error('Error getting assigned patients:', err.message);
+      return res.status(500).json({ message: err.message || 'Failed to fetch patients' });
+    }
   }
 
   static async getPatientDetails(req: Request, res: Response) {

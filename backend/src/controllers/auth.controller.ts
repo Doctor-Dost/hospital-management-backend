@@ -26,6 +26,7 @@ export class AuthController {
           id: user.user_id,
           email: user.email,
           role: user.role,
+          needs_password_update: user.needs_password_update,
         },
       });
     } catch (error: any) {

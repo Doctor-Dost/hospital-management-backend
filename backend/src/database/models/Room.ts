@@ -18,9 +18,6 @@ export class Room implements IRoom{
   @Generated('uuid')
   room_id: string;
 
-  // @Column({ type: 'uuid', unique: true })
-  // public_room_id: string;
-
   @Column({ type: 'varchar', length: 50, unique: true, nullable: false })
   room_number: string;
 

@@ -22,12 +22,6 @@ export class User implements IUser{
 @Generated('uuid')
 user_id!: string;
 
-// @Column({
-//   type: 'uuid',
-//   unique: true,
-//   default: () => 'uuid_generate_v4()',
-// })
-// public_user_id!: string;
 
 @Column({ type: 'varchar', length: 255, nullable: false, select: false })
 password!: string;
