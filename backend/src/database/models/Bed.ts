@@ -48,6 +48,6 @@ export class Bed implements IBed {
   @JoinColumn({name: 'room_id', referencedColumnName:'room_id'})
   room:Room;
 
-  @OneToOne(()=>Patient, (patient)=>patient.assigned_bed_id, {nullable:true})
+  @OneToOne(()=>Patient, (patient)=>patient.assignedBed, {nullable:true, onDelete: 'SET NULL'})
   assignedPatient: Patient | null;
 }

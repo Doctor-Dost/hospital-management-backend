@@ -14,8 +14,10 @@ roomRouter.get('/', AuthMiddleware,
   authorizeRoles(UserRole.ADMIN), RoomController.getAllRooms);
 
 
-roomRouter.get('/:roomId', AuthMiddleware,
-  authorizeRoles(UserRole.ADMIN), RoomController.getRoomById);
+roomRouter.get('/:roomId', 
+  AuthMiddleware,
+  authorizeRoles(UserRole.ADMIN), 
+  RoomController.getRoomById);
 
 
 roomRouter.put('/soft-delete/:roomId', AuthMiddleware,
