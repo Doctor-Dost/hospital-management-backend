@@ -6,6 +6,17 @@ import { Container } from 'typedi';
 const doctorService = Container.get(DoctorService);
 
 export class DoctorController {
+
+
+  static async getAllDoctors(req: Request, res: Response){
+  try {
+    const doctors = await doctorService.getAllDoctors();
+    return res.status(200).json(doctors);
+  } catch (error: any) {
+    console.error('Error getting doctors:', error.message);
+    return res.status(500).json({ message: error.message || 'Something went wrong' });
+  }
+}
   static async getAssignedPatients(req: Request, res: Response) {
     const doctorId = req.body.user.user_id;
     const data = await doctorService.getAssignedPatients(doctorId);

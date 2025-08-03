@@ -17,6 +17,18 @@ export class DoctorService {
   private noteRepo = AppDataSource.getRepository(ClinicalNotes);
   private docRepo = AppDataSource.getRepository(PatientDocument);
 
+
+  async getAllDoctors():Promise<Doctor[]>{
+    const doctors = await this.doctorRepo.find({
+      where: {
+        is_deleted : false
+      },
+      relations: ['user']
+    });
+
+    return doctors;
+  }
+
   async getAssignedPatients(doctorId: string) {
     return await this.patientRepo.find({
       where: { assigned_doctor_id: doctorId, is_deleted: false },

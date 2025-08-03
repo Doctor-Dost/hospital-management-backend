@@ -4,10 +4,6 @@ import dotenv from 'dotenv';
 import { App } from './app';
 import { initializeDatabase } from './config/database';
 import { createDefaultAdmin } from './utils/createAdmin';
-import { Container } from 'typedi';
-import { useContainer } from 'typeorm';
-
-useContainer(Container); 
 
 
 dotenv.config();

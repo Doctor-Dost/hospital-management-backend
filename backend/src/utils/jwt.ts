@@ -2,7 +2,6 @@
 
 import jwt from 'jsonwebtoken';
 import { User } from '../database/models/User';
-import { jwtConfig } from '../config/jwt'
 ;
 
 // export const generateAccessToken = (user: User) => {
@@ -43,4 +42,11 @@ export const verifyAccessToken = (token: string) => {
 
 export const verifyRefreshToken = (token: string) => {
   return jwt.verify(token, jwtConfig.refreshTokenSecret);
+};
+
+export const jwtConfig = {
+  accessTokenSecret: process.env.JWT_SECRET || 'access-secret-key',
+  refreshTokenSecret: process.env.JWT_REFRESH_SECRET || 'refresh-secret-key',
+  accessTokenExpiry: '15m',
+  refreshTokenExpiry: '7d'
 };

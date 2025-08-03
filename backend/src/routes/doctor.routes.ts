@@ -3,8 +3,14 @@
 // routes/doctor.routes.ts
 import { Router } from 'express';
 import { DoctorController } from '../controllers/doctor.controller';
+import { AuthMiddleware } from '../middleware/authMiddleware';
+import { authorizeRoles } from '../middleware/authorizeRoles';
+import { UserRole } from '../database/enums/UserRole';
+
 
 const router = Router();
+
+router.get('/doctors', DoctorController.getAllDoctors);
 
 
 router.get('/patients', DoctorController.getAssignedPatients);
